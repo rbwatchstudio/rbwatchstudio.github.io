@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mountaineer Data watch face</title>
+<meta name="description" content="Mountaineer Data: an alpine watch face for Connect IQ watches. A glacier lake scene that follows the sun (dawn, day, sunset, moonlit night), 11 data fields, 89 metrics. 3 hours free, then $3.90 once.">
+<link rel="canonical" href="https://rbwatchstudio.github.io/mountaineer-data/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mountaineer Data watch face">
+<meta property="og:description" content="A glacier lake under alpine peaks that follows the sun. 11 data fields, 89 metrics. 3 hours free, then $3.90.">
+<meta property="og:image" content="https://rbwatchstudio.github.io/mountaineer-data/img/photo_sunset.webp">
+<meta property="og:url" content="https://rbwatchstudio.github.io/mountaineer-data/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mountaineer Data","applicationCategory":"LifestyleApplication","operatingSystem":"Connect IQ","url":"https://rbwatchstudio.github.io/mountaineer-data/","author":{"@type":"Organization","name":"RB Watch Studio"},"offers":{"@type":"Offer","price":"3.90","priceCurrency":"USD"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product landing page for hikers and mountaineers, calm and outdoorsy
+   IDEA a trailhead sign at a glacier lake: the dial is the view, the sky changes with the sun
+   PICTURE the real watch dial, large, switching dawn / day / sunset / night, over drawn ridges
+   COLOUR fixed alpine dusk: glacier navy ground, snow white ink, accent taken from the chosen scene
+   TYPE Barlow Condensed 700 (like the dial digits) + Barlow
+   LAYOUT laptop: dial left 55%, name, price and buttons right; phone: title, dial, scene buttons, buttons */
+:root{color-scheme:dark;--bg:#0b1626;--bg2:#10213a;--ink:#eef3f8;--mute:#a9b8c9;--line:#26405f;--acc:#f39a4a;--sky1:#3a2d55;--sky2:#e4875a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,76px)}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+h3{font-size:22px;margin-bottom:4px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);font-size:15px;color:var(--mute)}
+.top b{color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:20px;letter-spacing:.02em}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 62%,var(--bg) 100%);transition:background .8s}
+.ridges{position:absolute;inset:auto 0 0 0;height:58%;width:100%;pointer-events:none}
+.grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.dialbox{display:flex;flex-direction:column;align-items:center;gap:18px}
+.dial{width:min(100%,520px);aspect-ratio:1;border-radius:50%;padding:clamp(10px,2vw,18px);background:radial-gradient(circle at 30% 25%,#6c7480,#2a2f37 55%,#14171c);box-shadow:0 30px 60px -20px #000c,inset 0 0 0 2px #8a929c55;position:relative}
+.dial img{width:100%;height:100%;display:block;border-radius:50%;position:absolute;inset:0;margin:auto;padding:inherit;transition:opacity .6s}
+.dial img.off{opacity:0}
+.scenes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.scenes button{font:600 15px Barlow,sans-serif;color:var(--ink);background:#0b1626cc;border:1px solid #ffffff33;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.scenes button span{font-family:"Barlow Condensed",sans-serif;font-size:17px;color:var(--mute)}
+.scenes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#10131a}
+.scenes button[aria-pressed=true] span{color:#10131acc}
+.scenes button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:14px;color:#eef3f8cc;text-align:center;margin:0}
+.pitch{background:#0b1626d9;border:1px solid #ffffff22;border-radius:18px;padding:clamp(20px,3vw,34px)}
+.pitch p.lead{font-size:18px;margin:14px 0 18px}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.price b{font-family:"Barlow Condensed",sans-serif;font-size:44px;line-height:1;white-space:nowrap}
+.price span{color:var(--mute)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--acc);color:#10131a;transition:background .6s}
+.btn.s{border:1px solid #ffffff55}
+.btn:hover{filter:brightness(1.08)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.facts div{border-top:1px solid #ffffff2e;padding-top:8px;font-size:14px;color:var(--mute)}
+.facts b{display:block;color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1}
+.map{background:var(--bg2)}
+.map img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+.map p{color:var(--mute);max-width:70ch}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.legend{border-collapse:collapse;width:100%;font-size:15px}
+.legend td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.legend td:first-child{width:36px;padding-left:0}
+.legend i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px Barlow,sans-serif;font-style:normal;color:#10131a}
+.legend td:last-child{color:var(--mute)}
+@media(max-width:700px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
+.feat p{margin:0;color:var(--mute)}
+.feat article{border-top:2px solid var(--line);padding-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink);background:#ffffff08;white-space:nowrap}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 min(78%,420px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.galnav{display:flex;gap:8px;justify-content:flex-end;margin-top:-6px;margin-bottom:12px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.buy{background:var(--bg2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 22px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps li b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-bottom:4px}
+.steps li p{margin:0;color:var(--mute)}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:4px 0}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.feat,.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.feat,.steps{grid-template-columns:minmax(0,1fr)}.facts b{font-size:22px}.price b{font-size:38px}.btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><b>RB Watch Studio</b><span>Watch faces for round AMOLED watches</span></header>
+
+<section class="hero band" id="hero">
+  <svg class="ridges" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 300 L120 210 L210 260 L330 140 L420 220 L520 120 L600 190 L700 90 L790 180 L880 130 L980 230 L1080 150 L1180 240 L1290 170 L1440 250 L1440 520 L0 520Z" fill="#ffffff" opacity=".10"/>
+    <path d="M520 120 L560 165 L540 170 L600 190 L560 150Z M700 90 L740 140 L720 135 L760 160 L720 120Z" fill="#fff" opacity=".22"/>
+    <path d="M0 360 L160 280 L260 330 L400 250 L520 320 L660 240 L780 320 L920 260 L1060 330 L1200 270 L1340 330 L1440 300 L1440 520 L0 520Z" fill="#0b1626" opacity=".45"/>
+    <path d="M0 430 L140 380 L300 420 L470 370 L640 425 L820 385 L1000 430 L1180 390 L1340 430 L1440 410 L1440 520 L0 520Z" fill="#0b1626"/>
+  </svg>
+  <div class="wrap grid">
+    <div class="dialbox">
+      <div class="dial" id="dial" role="img" aria-label="Mountaineer Data dial, dawn scene">
+        <img src="img/dawn.webp" alt="" data-s="dawn">
+        <img src="img/day.webp" alt="" data-s="day" class="off">
+        <img src="img/sunset.webp" alt="" data-s="sunset" class="off">
+        <img src="img/night.webp" alt="" data-s="night" class="off">
+      </div>
+      <div class="scenes" role="group" aria-label="Scene">
+        <button data-s="dawn" aria-pressed="true">Dawn <span>06:10</span></button>
+        <button data-s="day" aria-pressed="false">Day <span>12:40</span></button>
+        <button data-s="sunset" aria-pressed="false">Sunset <span>18:45</span></button>
+        <button data-s="night" aria-pressed="false">Night <span>22:30</span></button>
+      </div>
+      <p class="note" id="note">On the watch the scene follows the sun by itself. Values shown are sample data.</p>
+    </div>
+    <div class="pitch">
+      <h1>Mountaineer Data</h1>
+      <p class="lead">A glacier lake under alpine peaks behind a big, easy to read time, with all your mountain data around it. Ascent, altitude, barometer, heart rate, wind and trail distance at a glance.</p>
+      <div class="price"><b>$3.90</b><span>one-time · 3-hour free trial · no subscription</span></div>
+      <div class="btns">
+        <a class="btn p" href="https://apps.garmin.com/apps/d9c39ecf-1394-412b-934e-9956bb1c103b?utm_source=showcase&amp;utm_medium=web&amp;utm_campaign=md_showcase">Get it on Connect IQ</a>
+        <a class="btn s" href="https://rbwatchstudio.gumroad.com/l/vrokfe?utm_source=showcase">Unlock code on Gumroad</a>
+      </div>
+      <div class="facts">
+        <div><b>11</b>data places</div>
+        <div><b>89</b>metrics each</div>
+        <div><b>51</b>round models</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band map">
+  <div class="wrap">
+    <h2>Every place on the dial is yours to set</h2>
+    <p>Four top fields, six data cards and a bottom value, plus two side gauges and a bottom arc. Each card shows its value alone or with a small graph: fill, marker, high/low range or the last 60 minutes. Below: the metric each place shows by default.</p>
+    <div class="mapgrid">
+      <img src="img/field_map.webp" alt="Field map of Mountaineer Data with numbered places" width="770" height="771" loading="lazy">
+      <table class="legend"><tbody id="legend"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Made for the trail</h2>
+    <div class="feat" id="feat"></div>
+    <h3 style="margin-top:34px">Some of the 89 metrics</h3>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>On the wrist</h2>
+    <div class="galnav"><button id="prev" aria-label="Previous photo">‹</button><button id="next" aria-label="Next photo">›</button></div>
+    <div class="gal" id="gal" tabindex="0">
+      <figure><img src="img/photo_dawn.webp" alt="Watch with Mountaineer Data at dawn, 06:10, lake with mountain reflections" loading="lazy"><figcaption>Alpenglow at dawn</figcaption></figure>
+      <figure><img src="img/photo_day.webp" alt="Watch with Mountaineer Data by day, 12:40, glacier lake behind" loading="lazy"><figcaption>Blue sky by day</figcaption></figure>
+      <figure><img src="img/photo_sunset.webp" alt="Watch with Mountaineer Data at sunset, 18:45, on a rock by a stream" loading="lazy"><figcaption>Golden hour at sunset</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band buy">
+  <div class="wrap">
+    <h2>Try it free, then unlock once</h2>
+    <ol class="steps">
+      <li><b>Install</b><p>Find Mountaineer Data in the Connect IQ Store and install it on your watch.</p></li>
+      <li><b>Try for 3 hours</b><p>The full watch face runs free, every field and scene included.</p></li>
+      <li><b>Unlock for good</b><p>Pay 3.90 USD once with KiezelPay, or buy a code on Gumroad and paste it in Settings → Unlock code.</p></li>
+    </ol>
+    <div class="btns">
+      <a class="btn p" href="https://apps.garmin.com/apps/d9c39ecf-1394-412b-934e-9956bb1c103b?utm_source=showcase&amp;utm_medium=web&amp;utm_campaign=md_showcase">Get it on Connect IQ</a>
+      <a class="btn s" href="https://rbwatchstudio.gumroad.com/l/vrokfe?utm_source=showcase">Unlock code on Gumroad</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Problem or idea? Email us first: <a href="mailto:rbwatchstudio@gmail.com">rbwatchstudio@gmail.com</a> (rbwatchstudio@gmail.com). We reply fast.</p>
+  <p>RB Watch Studio is an independent studio. Garmin and Connect IQ are trademarks of Garmin Ltd.; this page is not affiliated with Garmin.</p>
+</footer>
+
+<script>
+{
+const S={dawn:{a:'#f39a4a',s1:'#3a2d55',s2:'#e4875a',n:'Dawn',t:'06:10'},day:{a:'#35d6e8',s1:'#1f5fa8',s2:'#7fc4ea',n:'Day',t:'12:40'},sunset:{a:'#f07a6a',s1:'#4a2440',s2:'#e8664a',n:'Sunset',t:'18:45'},night:{a:'#57e3b4',s1:'#070e1c',s2:'#1b2f52',n:'Night',t:'22:30'}};
+const root=document.documentElement,dial=document.getElementById('dial');
+const set=k=>{const v=S[k];root.style.setProperty('--acc',v.a);root.style.setProperty('--sky1',v.s1);root.style.setProperty('--sky2',v.s2);
+  dial.querySelectorAll('img').forEach(i=>i.classList.toggle('off',i.dataset.s!==k));
+  document.querySelectorAll('.scenes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
+  dial.setAttribute('aria-label','Mountaineer Data dial, '+v.n.toLowerCase()+' scene, '+v.t);};
+document.querySelectorAll('.scenes button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.s)));
+const h=new Date().getHours();set(h>=5&&h<10?'dawn':h<17&&h>=10?'day':h>=17&&h<21?'sunset':'night');
+const F=[
+ ['A scene that follows the sun','Alpenglow at dawn, blue sky by day, golden hour at sunset and a moonlit night. Sunrise and sunset come from your location, or pick one scene in the settings.'],
+ ['11 places, 89 metrics','4 top fields, 6 data cards and a bottom value. Every place can show any of 89 metrics.'],
+ ['Graphs in the cards','Value alone or with a small graph: fill, marker, high/low range or the last 60 minutes.'],
+ ['Gauges and arc','2 side gauges and a bottom arc follow any metric with a level: ascent, battery, body energy, steps, stress and more.'],
+ ['Animated icons','Each field has its own icon that moves for a few seconds after you raise your wrist, then rests to save battery.'],
+ ['Date and week strip','Date along the top arc and a week strip with today marked. Week starts as on the watch, or Monday, Sunday or Saturday.'],
+ ['Instant wake','The whole dial is ready the moment you raise your wrist.'],
+ ['Easy on the battery','Very energy efficient. Long values never touch the frames: the digits get smaller instead.'],
+ ['27 languages','Dial and settings in 27 languages; units follow your watch settings. Local time or UTC.']];
+document.getElementById('feat').innerHTML=F.map(f=>'<article><h3>'+f[0]+'</h3><p>'+f[1]+'</p></article>').join('');
+const L=[['#f6b67a','1–4','Top fields','Battery days, altitude, sunset, wind'],['#6fe0e8','5–10','Data cards','Ascent, heart rate, calories, temperature, recovery, distance'],['#f6b67a','11','Bottom value','Watch battery %'],['#f39a8a','12–13','Side gauges','Ascent today, watch battery %'],['#f39a8a','14','Bottom arc','Watch battery %'],['#c9cdf5','15','Top arc','Date, day, week'],['#c9cdf5','16','Time','Local or UTC'],['#c9cdf5','17','Small field','Seconds, week or heart rate zone']];
+document.getElementById('legend').innerHTML=L.map(r=>'<tr><td><i style="background:'+r[0]+'">'+r[1].split('–')[0]+'</i></td><td><b>'+r[2]+'</b> <span style="color:var(--mute)">('+r[1]+')</span></td><td>'+r[3]+'</td></tr>').join('');
+const M=['Heart rate','Resting HR','Steps','Calories','Floors','Intensity minutes','Stress','Body energy','SpO2','Respiration','Altitude','Ascent','Descent','Barometer','Weather','Feels like','Wind','Rain','Humidity','UV index','Sunrise','Sunset','Daylight','Moon phase','Battery % and days','VO2 max','Recovery time','Training status','Sleep score','Race predictions','Pace','Speed','Heading','UTC time'];
+document.getElementById('chips').innerHTML=M.map(m=>'<span>'+m+'</span>').join('');
+const g=document.getElementById('gal'),step=d=>{const f=g.querySelector('figure');g.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>step(-1));document.getElementById('next').addEventListener('click',()=>step(1));
+g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+}
+</script>
+</body>
+</html>
